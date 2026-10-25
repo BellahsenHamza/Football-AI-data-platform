@@ -220,4 +220,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Données locales
-data/
+data/bronze/
+data/state/
+data/test_delta/
+data/raw/
