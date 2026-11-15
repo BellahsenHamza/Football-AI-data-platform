@@ -1,0 +1,42 @@
+@startuml
+class fact_results {
+  teamSK
+  dateSK
+  tournamentSK
+  locationSK
+  
+  
+}
+
+class dim_team {
+    teamSK
+    team
+}
+
+class dim_tournament {
+    tournamentSK
+    tournament
+}
+
+class dim_location {
+    locationSK
+    city
+    country
+}
+
+class dim_date {
+    dateSK
+    date
+    day
+    month
+    year
+}
+
+dim_date -- fact_results
+dim_location -- fact_results
+dim_tournament -- fact_results
+dim_team -- fact_results
+
+
+
+
