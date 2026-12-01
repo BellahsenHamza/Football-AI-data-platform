@@ -20,6 +20,9 @@ def get_spark_session(app_name="InternationalFootballPlatform"):
         )
         .config("spark.driver.host", "127.0.0.1")
         .config("spark.driver.bindAddress", "127.0.0.1")
+        .config("spark.hadoop.fs.file.impl",
+                "org.apache.hadoop.fs.RawLocalFileSystem"
+        )
     )
 
 
