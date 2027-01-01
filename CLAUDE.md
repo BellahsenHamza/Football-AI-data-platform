@@ -16,7 +16,7 @@ The goal is that the owner learns, not only that the code works.
 **Implemented**
 
 - Raw CSVs in `data/raw/` from https://github.com/martj42/international_results (downloaded by hand).
-- Bronze (`src/bronze/`): one script per file, explicit schema, full overwrite, skipped when the SHA-256 in `data/state/ingestion_state.json` is unchanged.
+- Bronze (`src/bronze/`): one script per file, explicit schema, full overwrite, skipped when the SHA-256 in `data/state/ingestion_state.json` is unchanged and the table exists (`src/bronze/skip_logic.py`).
 - Silver (`src/silver/`): trims strings, turns empty strings into null, adds `transformed_at`, full overwrite.
 - Gold (`src/gold/`): `dim_date`, `dim_team`, `dim_tournament`, `dim_location` (append-only, stable surrogate keys) and `fact_results` (full overwrite).
 - Country harmonization: one pure function in `src/gold/country_harmonization.py`; `build_gold` rejects overlapping former-name periods.

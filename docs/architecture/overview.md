@@ -11,7 +11,7 @@ flowchart LR
 
 | Layer | Code | Write mode |
 |---|---|---|
-| Bronze | `src/bronze/` | Overwrite, skipped if the file hash is unchanged |
+| Bronze | `src/bronze/` | Overwrite, skipped if the file hash is unchanged and the table exists |
 | Silver | `src/silver/` | Overwrite |
 | Gold dimensions | `src/gold/dimensions/` | Append new members, keys never change |
 | Gold facts | `src/gold/facts/` | Overwrite |
