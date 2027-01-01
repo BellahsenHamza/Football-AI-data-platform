@@ -21,6 +21,8 @@ from pyspark.sql.types import (
 from pyspark.sql import functions as F
 from delta import configure_spark_with_delta_pip
 
+from skip_logic import delta_table_exists, should_load
+
 
 # --------------------------------------------------
 # 1. Configuration des chemins
@@ -76,12 +78,12 @@ previous_hash = state.get("shootouts.csv", {}).get("sha256")
 # 4. Décider si un chargement est nécessaire
 # --------------------------------------------------
 
-if previous_hash == current_hash:
+if not should_load(previous_hash, current_hash, delta_table_exists(bronze_path)):
     print("Le fichier shootouts.csv n'a pas changé.")
     print("Chargement ignoré : la table Bronze est conservée.")
 
 else:
-    print("Premier chargement ou fichier source modifié.")
+    print("Loading: first load, changed source file or missing table.")
     print("Démarrage de Spark...")
 
     # --------------------------------------------------
@@ -172,7 +174,7 @@ else:
             df.write
             .format("delta")
             .mode("overwrite")
-            .save(bronze_path)
+            .save(str(bronze_path))
         )
 
         print("\nÉcriture Delta réussie.")
@@ -181,7 +183,7 @@ else:
         # 10. Vérification de la table enregistrée
         # --------------------------------------------------
 
-        df_bronze = spark.read.format("delta").load(bronze_path)
+        df_bronze = spark.read.format("delta").load(str(bronze_path))
 
         print("Nombre de lignes relues :", df_bronze.count())
 

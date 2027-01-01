@@ -39,24 +39,49 @@ The repository includes football match results, goalscorers, shootouts, and form
 
 ```text
 data/
-  raw/       Source CSV files
-  bronze/    Ingested Delta tables
-  silver/    Cleaned Delta tables
-  gold/      Dimensional model
+  raw/             Source CSV files (not in Git)
+  bronze/          Ingested Delta tables (not in Git)
+  silver/          Cleaned Delta tables
+  gold/            Dimensional model
 src/
-  bronze/    Ingestion scripts
-  silver/    Transformation scripts
-  gold/      Dimensions, fact table, and build scripts
-  docs/      Data model documentation
-tests/       Pipeline tests
-validation/  Data quality audits
+  bronze/          Ingestion scripts
+  silver/          Transformation scripts
+  gold/            Dimensions, fact table, build and validation
+  tests/           Pytest unit and integration tests
+  validation/      Data quality audits
+  docs/            Star schema diagram
+docs/              Architecture, data model, decisions, testing, roadmap
+.claude/agents/    Claude Code specialist agents
 ```
+
+## Setup and usage
+
+Requires Python 3.10 and Java 17. On Windows, `HADOOP_HOME` must also point to a Hadoop `winutils` installation.
+
+```powershell
+py -3.10 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Source files are not downloaded automatically: place `results.csv`, `goalscorers.csv`, `shootouts.csv` and `former_names.csv` from [martj42/international_results](https://github.com/martj42/international_results) in `data/raw/`. One row is excluded from `former_names.csv` on purpose, see [decision 0001](docs/decisions/0001-former-names-mandatory-palestine.md).
+
+Run each script in `src/bronze/`, then in `src/silver/`, then build and check Gold:
+
+```powershell
+.venv\Scripts\python.exe src\bronze\bronze_results.py
+.venv\Scripts\python.exe src\silver\silver_results.py
+.venv\Scripts\python.exe -m src.gold.build_gold
+.venv\Scripts\python.exe -m src.gold.validate_gold
+.venv\Scripts\python.exe -m pytest
+```
+
+More: [architecture](docs/architecture/overview.md), [data model](docs/data/data-model.md), [testing](docs/testing.md), [roadmap](docs/ROADMAP.md).
 
 The star schema diagram is available at [`src/docs/Data diagram/star_schema.puml`](src/docs/Data%20diagram/star_schema.puml).
 
 ## Planned direction
 
-- Deploy and orchestrate the data pipeline with Azure Databricks.
+- Possibly later, orchestration on Azure Databricks (a paid service, not needed for the current local setup).
 - Build a web application for exploring and comparing national teams.
 - Add AI features and RAG-based question answering over the football data.
 

@@ -1,11 +1,13 @@
 @startuml
 class fact_results {
-  teamSK
+  home_teamSK
+  away_teamSK
   dateSK
   tournamentSK
   locationSK
-  
-  
+  home_score
+  away_score
+  neutral
 }
 
 class dim_team {
@@ -22,6 +24,7 @@ class dim_location {
     locationSK
     city
     country
+    country_current
 }
 
 class dim_date {
@@ -30,13 +33,12 @@ class dim_date {
     day
     month
     year
+    day_of_week
 }
 
 dim_date -- fact_results
 dim_location -- fact_results
 dim_tournament -- fact_results
-dim_team -- fact_results
-
-
-
-
+dim_team -- fact_results : home
+dim_team -- fact_results : away
+@enduml
