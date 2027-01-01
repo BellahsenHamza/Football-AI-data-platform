@@ -3,6 +3,8 @@ from pathlib import Path
 
 from pyspark.sql import functions as F
 
+from ..country_harmonization import harmonize_country
+
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 GOLD_PATH = PROJECT_ROOT / "data" / "gold" / "fact_results"
 
@@ -20,34 +22,7 @@ def build_fact_results(
     print("Silver :", source_count)
 
     # 1. Harmonisation du pays selon la date du match
-    df_harmonized = (
-        df_results.alias("r")
-        .join(
-            df_former_names.alias("fn"),
-            (
-                (F.col("r.country") == F.col("fn.former"))
-                & (
-                    F.to_date(F.col("r.date"))
-                    >= F.to_date(F.col("fn.start_date"))
-                )
-                & (
-                    F.col("fn.end_date").isNull()
-                    | (
-                        F.to_date(F.col("r.date"))
-                        <= F.to_date(F.col("fn.end_date"))
-                    )
-                )
-            ),
-            "left"
-        )
-        .select(
-            "r.*",
-            F.coalesce(
-                F.col("fn.current"),
-                F.col("r.country")
-            ).alias("country_current")
-        )
-    )
+    df_harmonized = harmonize_country(df_results, df_former_names)
 
     print("Après harmonisation :", df_harmonized.count())
 

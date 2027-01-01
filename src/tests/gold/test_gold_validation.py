@@ -1,19 +1,16 @@
-import pytest
-from src.gold.spark_session import get_spark_session
 from pathlib import Path
+
+import pytest
+
+from src.gold.country_harmonization import find_overlapping_periods
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 silver_path = PROJECT_ROOT / "data" / "silver"
 gold_path = PROJECT_ROOT / "data" / "gold"
 
-@pytest.fixture(scope="session")
-def spark():
-    spark = get_spark_session()
+pytestmark = pytest.mark.integration
 
-    yield spark
-
-    spark.stop()
 
 def test_fact_results_row_count(spark):
     df_gold = spark.read.format("delta").load(str(gold_path / "fact_results"))
@@ -22,3 +19,11 @@ def test_fact_results_row_count(spark):
     assert df_gold.count() == df_silver.count(), (
         "Gold fact_results should contain the same number of rows as Silver results"
     )
+
+
+def test_former_name_periods_do_not_overlap(spark):
+    df_former_names = spark.read.format("delta").load(
+        str(silver_path / "former_names")
+    )
+
+    assert find_overlapping_periods(df_former_names).collect() == []

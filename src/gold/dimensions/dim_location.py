@@ -5,6 +5,8 @@ from delta.tables import DeltaTable
 from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 
+from ..country_harmonization import harmonize_country
+
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 GOLD_PATH = PROJECT_ROOT / "data" / "gold" / "dim_location"
 
@@ -13,27 +15,8 @@ def build_dim_location(spark, df_results, df_former_names):
 
     # 1. Harmonisation des noms historiques des pays
     df_results_harmonized = (
-        df_results.alias("r")
-        .join(
-            df_former_names.alias("fn"),
-            (
-                (F.col("r.country") == F.col("fn.former"))
-                & (F.col("r.date") >= F.col("fn.start_date"))
-                & (
-                    F.col("fn.end_date").isNull()
-                    | (F.col("r.date") <= F.col("fn.end_date"))
-                )
-            ),
-            "left"
-        )
-        .select(
-            F.col("r.city").alias("city"),
-            F.col("r.country").alias("country"),
-            F.coalesce(
-                F.col("fn.current"),
-                F.col("r.country")
-            ).alias("country_current")
-        )
+        harmonize_country(df_results, df_former_names)
+        .select("city", "country", "country_current")
         .distinct()
     )
 

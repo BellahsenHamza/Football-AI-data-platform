@@ -1,11 +1,6 @@
-import os
-import sys
 from pathlib import Path
 
-os.environ["PYSPARK_PYTHON"] = sys.executable
-os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
-os.environ["SPARK_LOCAL_IP"] = "127.0.0.1"
-
+from .country_harmonization import find_overlapping_periods
 from .spark_session import get_spark_session
 from .dimensions.dim_date import build_dim_date
 from .dimensions.dim_team import build_dim_team
@@ -18,6 +13,17 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 results_path = PROJECT_ROOT / "data" / "silver" / "results"
 former_names_path = PROJECT_ROOT / "data" / "silver" / "former_names"
 
+def ensure_no_overlapping_periods(df_former_names):
+    """Fail before any write if a match could get two current country names."""
+    overlaps = find_overlapping_periods(df_former_names).collect()
+
+    if overlaps:
+        details = ", ".join(
+            f"{row['former']} from {row['start_date']}" for row in overlaps
+        )
+        raise ValueError(f"Overlapping former name periods: {details}")
+
+
 def build_gold():
     spark = get_spark_session()
 
@@ -26,6 +32,8 @@ def build_gold():
 
         df_results = spark.read.format("delta").load(str(results_path))
         df_former_names = spark.read.format("delta").load(str(former_names_path))
+
+        ensure_no_overlapping_periods(df_former_names)
 
         df_former_names.filter(
             F.col("former").isin(

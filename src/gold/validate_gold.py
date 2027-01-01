@@ -1,14 +1,9 @@
 
-import os
-import sys
 from pathlib import Path
-
-os.environ["PYSPARK_PYTHON"] = sys.executable
-os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
-os.environ["SPARK_LOCAL_IP"] = "127.0.0.1"
 
 from pyspark.sql import functions as F
 
+from .country_harmonization import harmonize_country
 from .spark_session import get_spark_session
 
 
@@ -242,33 +237,8 @@ def validate_gold():
 
         # 7. Contrôle de couverture des localisations
         source_locations = (
-            df_results.alias("r")
-            .join(
-                df_former_names.alias("fn"),
-                (
-                    (F.col("r.country") == F.col("fn.former"))
-                    & (
-                        F.to_date(F.col("r.date"))
-                        >= F.to_date(F.col("fn.start_date"))
-                    )
-                    & (
-                        F.col("fn.end_date").isNull()
-                        | (
-                            F.to_date(F.col("r.date"))
-                            <= F.to_date(F.col("fn.end_date"))
-                        )
-                    )
-                ),
-                "left"
-            )
-            .select(
-                F.col("r.city").alias("city"),
-                F.col("r.country").alias("country"),
-                F.coalesce(
-                    F.col("fn.current"),
-                    F.col("r.country")
-                ).alias("country_current")
-            )
+            harmonize_country(df_results, df_former_names)
+            .select("city", "country", "country_current")
             .distinct()
         )
 

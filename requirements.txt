@@ -1,0 +1,4 @@
+# Direct dependencies. Python 3.10 and Java 17 are also required.
+pyspark==4.2.0
+delta-spark==4.4.1
+pytest==9.2.0
