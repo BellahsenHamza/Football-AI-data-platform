@@ -41,7 +41,7 @@ Run from the repository root:
 | `python src/bronze/bronze_results.py` | **Writes** Bronze (same pattern for other scripts) |
 | `python src/silver/silver_results.py` | **Writes** Silver |
 
-Spark takes over a minute to start and warm up on this machine. Use long timeouts and never run two Spark jobs at once.
+Spark takes tens of seconds to start and warm up on this machine. Use long timeouts and never run two Spark jobs at once. Startup can hang when Delta jars are not cached (see `docs/testing.md`).
 
 ## Data safety
 
