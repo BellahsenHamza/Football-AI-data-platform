@@ -19,10 +19,9 @@ Data:
 - The `former_names` tables lag behind the raw file, see [decision 0001](decisions/0001-former-names-mandatory-palestine.md).
 
 Pipeline:
-- Spark startup can fail or hang on Windows, with `BlockManagerId` NullPointerExceptions from the heartbeat. Seen when Delta is loaded through `spark.jars.packages`, not so far with cached jars on the classpath (the default in Gold and tests). The root cause of the hang is unknown. See [testing](testing.md#spark-startup).
+- Spark startup can fail or hang on Windows, with `BlockManagerId` NullPointerExceptions from the heartbeat. Seen when Delta is loaded through `spark.jars.packages`, not so far with cached jars on the classpath (the default). The root cause of the hang is unknown. See [testing](testing.md#spark-startup).
 - `bronze_results.py` does not treat `NA` as null, so a file containing unplayed fixtures would fail to load.
 - Only Gold dimensions load incrementally; the other tables are fully overwritten.
-- Spark session setup is repeated in Bronze, Silver and audit scripts.
 - Messages use `print`; apart from one warning in the Spark session, there is no logging.
 - `data/silver` and `data/gold` are committed to Git while `data/bronze` is ignored.
 
@@ -36,7 +35,7 @@ Each step is a separate, reviewable change.
    2. `NA` handling for results.
    3. Versioned source exclusions, then reproducible download.
    4. One entry point for the whole pipeline.
-   5. Shared session, logging and error handling across scripts.
+   5. Logging and error handling across scripts.
 3. **Data model**: match key, shootouts and goalscorers in Gold, data contracts.
 4. **Automation**: stop tracking generated tables, GitHub Actions.
 5. **Data access**: API over Gold (FastAPI and DuckDB to be evaluated).

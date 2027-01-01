@@ -1,19 +1,11 @@
-
-import os
-import sys
 import hashlib
 import json
 from pathlib import Path
 from datetime import datetime, timezone
 
-os.environ["PYSPARK_PYTHON"] = sys.executable
-os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
-os.environ["SPARK_LOCAL_IP"] = "127.0.0.1"
-
-from pyspark.sql import SparkSession
 
 from pyspark.sql import functions as F
-from delta import configure_spark_with_delta_pip
+from src.spark_session import get_spark_session
 
 
 # --------------------------------------------------
@@ -22,31 +14,13 @@ from delta import configure_spark_with_delta_pip
 
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 bronze_path = PROJECT_ROOT / "data" / "bronze" / "goalscorers"
 
-builder = (
-        SparkSession.builder
-        .appName("AtlasLionsBronzeGoalscorers")
-        .master("local[*]")
-        .config("spark.driver.bindAddress", "127.0.0.1")
-        .config("spark.driver.host", "127.0.0.1")
-        .config(
-            "spark.sql.extensions",
-            "io.delta.sql.DeltaSparkSessionExtension"
-        )
-        .config(
-            "spark.sql.catalog.spark_catalog",
-            "org.apache.spark.sql.delta.catalog.DeltaCatalog"
-        )
-    )
-
 print("Avant session Spark")
 
-spark = configure_spark_with_delta_pip(
-    builder
-).getOrCreate()
+spark = get_spark_session("AtlasLionsBronzeGoalscorers")
 
 spark.sparkContext.setLogLevel("ERROR")
 

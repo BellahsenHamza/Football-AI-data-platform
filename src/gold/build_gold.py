@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from .country_harmonization import find_overlapping_periods
-from .spark_session import get_spark_session
+from src.spark_session import get_spark_session
 from .dimensions.dim_date import build_dim_date
 from .dimensions.dim_team import build_dim_team
 from .dimensions.dim_location import build_dim_location

@@ -1,6 +1,6 @@
 import pytest
 
-from src.gold.spark_session import get_spark_session
+from src.spark_session import get_spark_session
 
 
 @pytest.fixture(scope="session")

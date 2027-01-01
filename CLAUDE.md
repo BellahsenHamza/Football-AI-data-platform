@@ -38,8 +38,9 @@ Run from the repository root:
 | `python -m pytest -m "not integration"` | Unit tests only |
 | `python -m src.gold.validate_gold` | Gold checks; reads data only |
 | `python -m src.gold.build_gold` | **Writes** Gold |
-| `python src/bronze/bronze_results.py` | **Writes** Bronze (same pattern for other scripts) |
-| `python src/silver/silver_results.py` | **Writes** Silver |
+| `python -m src.bronze.bronze_results` | **Writes** Bronze (same pattern for other scripts) |
+| `python -m src.silver.silver_results` | **Writes** Silver |
+| `python -m src.validation.audits.audit_silver_results` | Audit; reads data only |
 
 Spark takes tens of seconds to start and warm up on this machine. Use long timeouts and never run two Spark jobs at once. Startup can hang when Delta jars are not cached (see `docs/testing.md`).
 
@@ -56,7 +57,7 @@ Spark takes tens of seconds to start and warm up on this machine. Use long timeo
 - New identifiers, comments and messages in English (older code mixes French and English; do not translate it in unrelated changes).
 - Transformations are pure functions: DataFrames in, DataFrame out. No reads, writes, actions or Spark session management inside them.
 - Keep I/O and orchestration in the `build_*` functions and scripts.
-- Spark sessions come from `src/gold/spark_session.py` in Gold and tests. Bronze, Silver and audit scripts still build their own.
+- Every Spark session comes from `src/spark_session.py`; no script builds its own. Run scripts as modules (`python -m ...`) from the repository root.
 - Surrogate keys are named `<entity>SK` and existing values must never change.
 - Raise explicit errors with a useful message; do not swallow exceptions.
 

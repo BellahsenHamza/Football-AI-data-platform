@@ -1,22 +1,15 @@
-
-import os
-import sys
 from pathlib import Path
 
-os.environ["PYSPARK_PYTHON"] = sys.executable
-os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
-os.environ["SPARK_LOCAL_IP"] = "127.0.0.1"
 
-from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
-from delta import configure_spark_with_delta_pip
+from src.spark_session import get_spark_session
 
 
 # --------------------------------------------------
 # 1. Configuration des chemins
 # --------------------------------------------------
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 bronze_path = PROJECT_ROOT / "data" / "bronze" / "results"
 silver_path = PROJECT_ROOT / "data" / "silver" / "results"
@@ -26,23 +19,7 @@ silver_path = PROJECT_ROOT / "data" / "silver" / "results"
 # 2. Configuration Spark
 # --------------------------------------------------
 
-builder = (
-    SparkSession.builder
-    .appName("AuditSilverResults")
-    .master("local[*]")
-    .config("spark.driver.bindAddress", "127.0.0.1")
-    .config("spark.driver.host", "127.0.0.1")
-    .config(
-        "spark.sql.extensions",
-        "io.delta.sql.DeltaSparkSessionExtension"
-    )
-    .config(
-        "spark.sql.catalog.spark_catalog",
-        "org.apache.spark.sql.delta.catalog.DeltaCatalog"
-    )
-)
-
-spark = configure_spark_with_delta_pip(builder).getOrCreate()
+spark = get_spark_session("AuditSilverResults")
 spark.sparkContext.setLogLevel("ERROR")
 
 

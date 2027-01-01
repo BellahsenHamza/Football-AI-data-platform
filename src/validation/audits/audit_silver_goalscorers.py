@@ -1,31 +1,12 @@
-
-import sys
 from pathlib import Path
 
-from pyspark.sql import SparkSession
-from delta import configure_spark_with_delta_pip
+from src.spark_session import get_spark_session
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 BRONZE_PATH = PROJECT_ROOT / "data" / "bronze" / "goalscorers"
 SILVER_PATH = PROJECT_ROOT / "data" / "silver" / "goalscorers"
 
-builder = (
-    SparkSession.builder
-    .appName("AuditSilverGoalscorers")
-    .master("local[*]")
-    .config("spark.driver.bindAddress", "127.0.0.1")
-    .config("spark.driver.host", "127.0.0.1")
-    .config(
-        "spark.sql.extensions",
-        "io.delta.sql.DeltaSparkSessionExtension"
-    )
-    .config(
-        "spark.sql.catalog.spark_catalog",
-        "org.apache.spark.sql.delta.catalog.DeltaCatalog"
-    )
-)
-
-spark = configure_spark_with_delta_pip(builder).getOrCreate()
+spark = get_spark_session("AuditSilverGoalscorers")
 spark.sparkContext.setLogLevel("ERROR")
 
 try:
