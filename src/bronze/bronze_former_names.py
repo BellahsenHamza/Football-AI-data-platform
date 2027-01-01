@@ -1,15 +1,9 @@
-import os
-import sys
 import hashlib
 import json
 from pathlib import Path
 from datetime import datetime, timezone
 
-os.environ["PYSPARK_PYTHON"] = sys.executable
-os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
-os.environ["SPARK_LOCAL_IP"] = "127.0.0.1"
 
-from pyspark.sql import SparkSession
 from pyspark.sql.types import (
     StructType,
     StructField,
@@ -19,9 +13,8 @@ from pyspark.sql.types import (
     BooleanType
 )
 from pyspark.sql import functions as F
-from delta import configure_spark_with_delta_pip
-
-from skip_logic import delta_table_exists, should_load
+from src.spark_session import get_spark_session
+from src.bronze.skip_logic import delta_table_exists, should_load
 
 
 # --------------------------------------------------
@@ -86,27 +79,9 @@ else:
     # 5. Création de la session Spark
     # --------------------------------------------------
 
-    builder = (
-        SparkSession.builder
-        .appName("AtlasLionsBronzeformer_names")
-        .master("local[*]")
-        .config("spark.driver.bindAddress", "127.0.0.1")
-        .config("spark.driver.host", "127.0.0.1")
-        .config(
-            "spark.sql.extensions",
-            "io.delta.sql.DeltaSparkSessionExtension"
-        )
-        .config(
-            "spark.sql.catalog.spark_catalog",
-            "org.apache.spark.sql.delta.catalog.DeltaCatalog"
-        )
-    )
-
     print("Avant session Spark")
 
-    spark = configure_spark_with_delta_pip(
-        builder
-    ).getOrCreate()
+    spark = get_spark_session("AtlasLionsBronzeformer_names")
 
     spark.sparkContext.setLogLevel("ERROR")
 

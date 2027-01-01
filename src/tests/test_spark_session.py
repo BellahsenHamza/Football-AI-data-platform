@@ -1,7 +1,9 @@
+from pathlib import Path
+
 import pytest
 
-from src.gold import spark_session
-from src.gold.spark_session import find_cached_delta_jars
+from src import spark_session
+from src.spark_session import find_cached_delta_jars
 
 EXPECTED_JARS = [
     "io.delta_delta-spark_9.8_2.13-1.2.3.jar",
@@ -41,3 +43,15 @@ def test_returns_none_when_a_jar_is_missing(jar_cache, missing):
 
 def test_session_delays_the_first_heartbeat(spark):
     assert spark.conf.get("spark.executor.heartbeatInterval") == "60s"
+
+
+def test_only_the_shared_module_builds_sessions():
+    src = Path(__file__).resolve().parents[1]
+    builders = [
+        path.relative_to(src).as_posix()
+        for path in src.rglob("*.py")
+        if "tests" not in path.parts
+        and "SparkSession.builder" in path.read_text(encoding="utf-8")
+    ]
+
+    assert builders == ["spark_session.py"]

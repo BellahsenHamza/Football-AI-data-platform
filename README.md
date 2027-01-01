@@ -68,8 +68,8 @@ Source files are not downloaded automatically: place `results.csv`, `goalscorers
 Run each script in `src/bronze/`, then in `src/silver/`, then build and check Gold:
 
 ```powershell
-.venv\Scripts\python.exe src\bronze\bronze_results.py
-.venv\Scripts\python.exe src\silver\silver_results.py
+.venv\Scripts\python.exe -m src.bronze.bronze_results
+.venv\Scripts\python.exe -m src.silver.silver_results
 .venv\Scripts\python.exe -m src.gold.build_gold
 .venv\Scripts\python.exe -m src.gold.validate_gold
 .venv\Scripts\python.exe -m pytest

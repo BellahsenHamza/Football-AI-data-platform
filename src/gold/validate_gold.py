@@ -4,7 +4,7 @@ from pathlib import Path
 from pyspark.sql import functions as F
 
 from .country_harmonization import harmonize_country
-from .spark_session import get_spark_session
+from src.spark_session import get_spark_session
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
