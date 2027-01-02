@@ -18,4 +18,6 @@ flowchart LR
 
 All tables are local Delta Lake tables. Type conversion happens at Bronze, so the CSV files in `data/raw/` are the only untouched copy of the source.
 
-In Gold, reusable transformations are pure functions (`country_harmonization.py`) and the `build_*` functions do the reading and writing.
+Transformations are pure functions (`silver/transform.py: clean_strings`, `gold/country_harmonization.py`); the `load_*` and `build_*` functions do the reading and writing.
+
+`src/pipeline.py` runs the layers in order on one Spark session and stops at the first error. The layers are not one transaction: tables written before a failure stay written.

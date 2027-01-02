@@ -24,79 +24,83 @@ def ensure_no_overlapping_periods(df_former_names):
         raise ValueError(f"Overlapping former name periods: {details}")
 
 
-def build_gold():
+def build_gold(spark):
+    print("1. Spark démarré", flush=True)
+
+    df_results = spark.read.format("delta").load(str(results_path))
+    df_former_names = spark.read.format("delta").load(str(former_names_path))
+
+    ensure_no_overlapping_periods(df_former_names)
+
+    df_former_names.filter(
+        F.col("former").isin(
+            "Ceylon",
+            "Irish Free State",
+            "Malaya"
+        )
+    ).orderBy("former", "start_date").show(truncate=False)
+
+    df_results.filter(
+        F.col("country").isin(
+            "Ceylon",
+            "Irish Free State",
+            "Malaya"
+        )
+    ).groupBy("country").agg(
+        F.min("date").alias("first_match"),
+        F.max("date").alias("last_match"),
+        F.count("*").alias("match_count")
+    ).show(truncate=False)
+
+    print("2. Tables Silver chargées", flush=True)
+
+    df_teams = build_dim_team(spark, df_results)
+    print("3. dim_team terminée", flush=True)
+
+    df_dates = build_dim_date(spark, df_results)
+    print("4. dim_date terminée", flush=True)
+
+    df_tournaments = build_dim_tournament(spark, df_results)
+    print("5. dim_tournament terminée", flush=True)
+
+    df_locations = build_dim_location(spark, df_results, df_former_names)
+    print("6. dim_location terminée", flush=True)
+
+    location_duplicates = (
+        df_locations
+        .groupBy("city", "country")
+        .agg(
+            F.count("*").alias("count"),
+            F.collect_set("country_current").alias("country_current_values")
+        )
+        .filter(F.col("count") > 1)
+    )
+
+    location_duplicates.show(100, truncate=False)
+
+    print("Nombre de combinaisons city/country en double :",
+        location_duplicates.count())
+
+    build_fact_results(
+        df_results,
+        df_teams,
+        df_tournaments,
+        df_dates,
+        df_locations,
+        df_former_names
+    )
+
+    print("7. fact_results terminée", flush=True)
+
+
+def main():
     spark = get_spark_session()
 
     try:
-        print("1. Spark démarré", flush=True)
-
-        df_results = spark.read.format("delta").load(str(results_path))
-        df_former_names = spark.read.format("delta").load(str(former_names_path))
-
-        ensure_no_overlapping_periods(df_former_names)
-
-        df_former_names.filter(
-            F.col("former").isin(
-                "Ceylon",
-                "Irish Free State",
-                "Malaya"
-            )
-        ).orderBy("former", "start_date").show(truncate=False)
-
-        df_results.filter(
-            F.col("country").isin(
-                "Ceylon",
-                "Irish Free State",
-                "Malaya"
-            )
-        ).groupBy("country").agg(
-            F.min("date").alias("first_match"),
-            F.max("date").alias("last_match"),
-            F.count("*").alias("match_count")
-        ).show(truncate=False)
-
-        print("2. Tables Silver chargées", flush=True)
-
-        df_teams = build_dim_team(spark, df_results)
-        print("3. dim_team terminée", flush=True)
-
-        df_dates = build_dim_date(spark, df_results)
-        print("4. dim_date terminée", flush=True)
-
-        df_tournaments = build_dim_tournament(spark, df_results)
-        print("5. dim_tournament terminée", flush=True)
-
-        df_locations = build_dim_location(spark, df_results, df_former_names)
-        print("6. dim_location terminée", flush=True)
-
-        location_duplicates = (
-            df_locations
-            .groupBy("city", "country")
-            .agg(
-                F.count("*").alias("count"),
-                F.collect_set("country_current").alias("country_current_values")
-            )
-            .filter(F.col("count") > 1)
-        )
-
-        location_duplicates.show(100, truncate=False)
-
-        print("Nombre de combinaisons city/country en double :",
-            location_duplicates.count())
-
-        build_fact_results(
-            df_results,
-            df_teams,
-            df_tournaments,
-            df_dates,
-            df_locations,
-            df_former_names
-        )
-
-        print("7. fact_results terminée", flush=True)
-
+        build_gold(spark)
     finally:
         spark.stop()
 
+
 if __name__ == "__main__":
-    build_gold()
+    main()

@@ -16,13 +16,14 @@ The goal is that the owner learns, not only that the code works.
 **Implemented**
 
 - Raw CSVs in `data/raw/` from https://github.com/martj42/international_results (downloaded by hand).
-- Bronze (`src/bronze/`): one script per file, explicit schema, full overwrite, skipped when the SHA-256 in `data/state/ingestion_state.json` is unchanged and the table exists (`src/bronze/skip_logic.py`).
-- Silver (`src/silver/`): trims strings, turns empty strings into null, adds `transformed_at`, full overwrite.
+- Bronze (`src/bronze/`): sources described in `sources.py`, loaded by `load.py`, explicit schema, full overwrite, skipped when the SHA-256 in `data/state/ingestion_state.json` is unchanged and the table exists (`src/bronze/skip_logic.py`).
+- Silver (`src/silver/transform.py`): trims strings, turns empty strings into null, adds `transformed_at`, full overwrite.
 - Gold (`src/gold/`): `dim_date`, `dim_team`, `dim_tournament`, `dim_location` (append-only, stable surrogate keys) and `fact_results` (full overwrite).
 - Country harmonization: one pure function in `src/gold/country_harmonization.py`; `build_gold` rejects overlapping former-name periods.
+- Pipeline: `src/pipeline.py` runs Bronze, Silver, Gold and validation on one session.
 - Checks: `src/gold/validate_gold.py`, scripts in `src/validation/audits/`, Pytest in `src/tests/`.
 
-**Planned, not started**: source download, single pipeline entry point, CI, API (FastAPI + DuckDB is the candidate), Next.js app, orchestration, AI features.
+**Planned, not started**: source download, CI, API (FastAPI + DuckDB is the candidate), Next.js app, orchestration, AI features.
 
 See `docs/ROADMAP.md` for priorities and known limitations.
 
@@ -37,6 +38,7 @@ Run from the repository root:
 | `python -m pytest` | Tests; reads data only |
 | `python -m pytest -m "not integration"` | Unit tests only |
 | `python -m src.gold.validate_gold` | Gold checks; reads data only |
+| `python -m src.pipeline` | **Writes** Bronze, Silver and Gold, then validates |
 | `python -m src.gold.build_gold` | **Writes** Gold |
 | `python -m src.bronze.bronze_results` | **Writes** Bronze (same pattern for other scripts) |
 | `python -m src.silver.silver_results` | **Writes** Silver |
@@ -56,7 +58,8 @@ Spark takes tens of seconds to start and warm up on this machine. Use long timeo
 
 - New identifiers, comments and messages in English (older code mixes French and English; do not translate it in unrelated changes).
 - Transformations are pure functions: DataFrames in, DataFrame out. No reads, writes, actions or Spark session management inside them.
-- Keep I/O and orchestration in the `build_*` functions and scripts.
+- Keep I/O and orchestration in the `load_*` and `build_*` functions and `src/pipeline.py`.
+- Functions receive a Spark session; only command line entry points create and stop one.
 - Every Spark session comes from `src/spark_session.py`; no script builds its own. Run scripts as modules (`python -m ...`) from the repository root.
 - Surrogate keys are named `<entity>SK` and existing values must never change.
 - Raise explicit errors with a useful message; do not swallow exceptions.

@@ -8,7 +8,8 @@
 | Goalscorers and shootouts | Bronze and Silver only |
 | Gold validation and audit scripts | Implemented; audits print results but do not fail |
 | Automated tests | Started |
-| Download, pipeline entry point, CI, API, web app | Not started |
+| Pipeline entry point | Implemented |
+| Download, CI, API, web app | Not started |
 
 ## Known limitations
 
@@ -34,8 +35,7 @@ Each step is a separate, reviewable change.
    1. Bronze skip logic checks that the table exists.
    2. `NA` handling for results.
    3. Versioned source exclusions, then reproducible download.
-   4. One entry point for the whole pipeline.
-   5. Logging and error handling across scripts.
+   4. Logging and error handling across scripts.
 3. **Data model**: match key, shootouts and goalscorers in Gold, data contracts.
 4. **Automation**: stop tracking generated tables, GitHub Actions.
 5. **Data access**: API over Gold (FastAPI and DuckDB to be evaluated).
