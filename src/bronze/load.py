@@ -63,18 +63,13 @@ def load_bronze(source, get_spark, data_dir=DATA_DIR) -> bool:
         return False
 
     spark = get_spark()
-    reader = (
+    (
         spark.read
         .schema(source.schema)
         .option("header", True)
         .option("mode", "FAILFAST")
-    )
-
-    if source.null_value is not None:
-        reader = reader.option("nullValue", source.null_value)
-
-    (
-        reader.csv(str(source_path))
+        .option("nullValue", "NA")
+        .csv(str(source_path))
         .withColumn("ingested_at", F.current_timestamp())
         .withColumn("source_file", F.lit(source_path.name))
         .write.format("delta")

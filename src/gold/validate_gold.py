@@ -4,6 +4,7 @@ from pathlib import Path
 from pyspark.sql import functions as F
 
 from .country_harmonization import harmonize_country
+from .matches import select_played_matches
 from src.spark_session import get_spark_session
 
 
@@ -26,8 +27,8 @@ def validate_gold(spark):
     # 1. Lecture des tables
     print("\n========== GOLD VALIDATION ==========\n")
 
-    df_results = spark.read.format("delta").load(
-        str(SILVER_PATH / "results")
+    df_results = select_played_matches(
+        spark.read.format("delta").load(str(SILVER_PATH / "results"))
     )
 
     df_former_names = spark.read.format("delta").load(
@@ -62,7 +63,14 @@ def validate_gold(spark):
 
     check(
         source_count == fact_count,
-        f"Fact row count: Silver={source_count}, Gold={fact_count}"
+        f"Fact row count: played in Silver={source_count}, Gold={fact_count}"
+    )
+
+    check(
+        df_fact.filter(
+            F.col("home_score").isNull() | F.col("away_score").isNull()
+        ).count() == 0,
+        "fact_results: every match has both scores"
     )
 
     # 3. Contrôle des clés primaires

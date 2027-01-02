@@ -6,7 +6,7 @@ import shutil
 import pytest
 
 from src.bronze.load import load_bronze
-from src.bronze.sources import SHOOTOUTS
+from src.bronze.sources import RESULTS, SHOOTOUTS
 
 HEADER = "date,home_team,away_team,winner,first_shooter\n"
 
@@ -60,3 +60,18 @@ def test_failed_load_is_not_recorded(spark, tmp_path):
 def test_missing_source_file(tmp_path):
     with pytest.raises(FileNotFoundError, match="shootouts.csv"):
         load_bronze(SHOOTOUTS, spark_must_not_start, tmp_path)
+
+
+def test_results_not_yet_played_have_null_scores(spark, tmp_path):
+    (tmp_path / "raw").mkdir()
+    (tmp_path / "raw" / "results.csv").write_text(
+        "date,home_team,away_team,home_score,away_score,tournament,city,country,neutral\n"
+        "2000-01-01,Aland,Bland,NA,NA,Friendly,Acity,Aland,FALSE\n",
+        encoding="utf-8",
+    )
+
+    assert load_bronze(RESULTS, lambda: spark, tmp_path)
+
+    row = spark.read.format("delta").load(str(tmp_path / "bronze" / "results")).collect()[0]
+    assert row["home_score"] is None
+    assert row["away_score"] is None

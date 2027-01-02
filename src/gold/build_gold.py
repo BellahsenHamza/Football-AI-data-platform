@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from .country_harmonization import find_overlapping_periods
+from .matches import find_incomplete_scores, select_played_matches
 from src.spark_session import get_spark_session
 from .dimensions.dim_date import build_dim_date
 from .dimensions.dim_team import build_dim_team
@@ -24,6 +25,14 @@ def ensure_no_overlapping_periods(df_former_names):
         raise ValueError(f"Overlapping former name periods: {details}")
 
 
+def ensure_complete_scores(df_results):
+    """Fail before any write if a match has only one of its two scores."""
+    incomplete = find_incomplete_scores(df_results).count()
+
+    if incomplete:
+        raise ValueError(f"{incomplete} match(es) with only one score in Silver results")
+
+
 def build_gold(spark):
     print("1. Spark démarré", flush=True)
 
@@ -31,6 +40,12 @@ def build_gold(spark):
     df_former_names = spark.read.format("delta").load(str(former_names_path))
 
     ensure_no_overlapping_periods(df_former_names)
+    ensure_complete_scores(df_results)
+
+    # Gold describes played matches only; upcoming ones stay in Silver.
+    all_count = df_results.count()
+    df_results = select_played_matches(df_results)
+    print(f"Unplayed matches excluded from Gold: {all_count - df_results.count()}")
 
     df_former_names.filter(
         F.col("former").isin(
