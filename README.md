@@ -65,15 +65,14 @@ py -3.10 -m venv .venv
 
 Source files are not downloaded automatically: place `results.csv`, `goalscorers.csv`, `shootouts.csv` and `former_names.csv` from [martj42/international_results](https://github.com/martj42/international_results) in `data/raw/`. One row is excluded from `former_names.csv` on purpose, see [decision 0001](docs/decisions/0001-former-names-mandatory-palestine.md).
 
-Run each script in `src/bronze/`, then in `src/silver/`, then build and check Gold:
+Run the whole pipeline (Bronze, Silver, Gold and validation), then the tests:
 
 ```powershell
-.venv\Scripts\python.exe -m src.bronze.bronze_results
-.venv\Scripts\python.exe -m src.silver.silver_results
-.venv\Scripts\python.exe -m src.gold.build_gold
-.venv\Scripts\python.exe -m src.gold.validate_gold
+.venv\Scripts\python.exe -m src.pipeline
 .venv\Scripts\python.exe -m pytest
 ```
+
+A single step can also be run on its own, for example `-m src.bronze.bronze_results`, `-m src.silver.silver_results`, `-m src.gold.build_gold` or `-m src.gold.validate_gold`. Data quality audits are separate: `-m src.validation.audits.audit_silver_results`.
 
 More: [architecture](docs/architecture/overview.md), [data model](docs/data/data-model.md), [testing](docs/testing.md), [roadmap](docs/ROADMAP.md).
 
