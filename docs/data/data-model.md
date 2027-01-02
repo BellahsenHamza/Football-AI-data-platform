@@ -15,7 +15,7 @@ All tables also carry `ingested_at`, `source_file` and `transformed_at`.
 
 ## Gold
 
-`fact_results` has one row per Silver result row. It has no match identifier.
+`fact_results` has one row per played match, that is per Silver result row with both scores. It has no match identifier. See [decision 0003](../decisions/0003-unplayed-matches.md).
 
 | Column | Meaning |
 |---|---|

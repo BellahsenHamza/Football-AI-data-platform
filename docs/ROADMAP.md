@@ -21,7 +21,6 @@ Data:
 
 Pipeline:
 - Spark startup can fail or hang on Windows, with `BlockManagerId` NullPointerExceptions from the heartbeat. Seen when Delta is loaded through `spark.jars.packages`, not so far with cached jars on the classpath (the default). The root cause of the hang is unknown. See [testing](testing.md#spark-startup).
-- `bronze_results.py` does not treat `NA` as null, so a file containing unplayed fixtures would fail to load.
 - Only Gold dimensions load incrementally; the other tables are fully overwritten.
 - Messages use `print`; apart from one warning in the Spark session, there is no logging.
 - `data/silver` and `data/gold` are committed to Git while `data/bronze` is ignored.
